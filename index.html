@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="manifest" href="manifest.json">
+<title>Trail Advisor — 50km Ultra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafaf7;
+  --bg2: #f0efe9;
+  --bg3: #e6e5df;
+  --text: #1a1a1f;
+  --text2: #6b6b73;
+  --text3: #9c9ca3;
+  --accent: #2d5a27;
+  --accent-light: #e8f0e6;
+  --accent2: #c75a2a;
+  --accent2-light: #fdf0ea;
+  --danger: #c43030;
+  --danger-light: #fdeaea;
+  --blue: #2a5a8c;
+  --blue-light: #e8f0f8;
+  --purple: #5a3d8a;
+  --purple-light: #f0eaf8;
+  --border: rgba(0,0,0,0.08);
+  --card: #ffffff;
+  --shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font: 'DM Sans', -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #141418;
+    --bg3: #1e1e24;
+    --text: #e8e8ec;
+    --text2: #8a8a94;
+    --text3: #5a5a64;
+    --accent: #6abf60;
+    --accent-light: #1a2e18;
+    --accent2: #e8854a;
+    --accent2-light: #2e1a0e;
+    --danger: #e85555;
+    --danger-light: #2e1414;
+    --blue: #5a9ad5;
+    --blue-light: #142030;
+    --purple: #9a7ad5;
+    --purple-light: #1e1430;
+    --border: rgba(255,255,255,0.07);
+    --card: #161620;
+    --shadow: 0 1px 3px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.15);
+  }
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body { padding-bottom: 90px; }
+
+.container { max-width: 480px; margin: 0 auto; padding: 0 20px; }
+
+/* Header */
+.header {
+  padding: 16px 20px 12px;
+  position: sticky; top: 0; z-index: 50;
+  background: var(--bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.header-inner { max-width: 480px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+.header h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; }
+.header-badge { font-size: 10px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: var(--accent); background: var(--accent-light); padding: 4px 10px; border-radius: 20px; }
+
+/* Navigation */
+.nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding: 8px 0 env(safe-area-inset-bottom, 8px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.nav-inner { max-width: 480px; margin: 0 auto; display: flex; }
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 8px 4px; border: none; background: none; cursor: pointer;
+  color: var(--text3); transition: color 0.2s; font-family: var(--font);
+}
+.nav-item.active { color: var(--accent); }
+.nav-icon { font-size: 20px; height: 24px; display: flex; align-items: center; justify-content: center; }
+.nav-label { font-size: 10px; font-weight: 500; letter-spacing: 0.3px; }
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+
+/* Section headers */
+.section-head {
+  font-size: 11px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text3);
+  margin: 24px 0 12px; padding: 0 2px;
+}
+
+/* Metrics */
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.metric-card {
+  background: var(--bg2); border-radius: var(--radius-sm); padding: 14px;
+}
+.metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); margin-bottom: 6px; }
+.metric-val { font-family: var(--mono); font-size: 26px; font-weight: 500; letter-spacing: -1px; }
+.metric-unit { font-size: 12px; font-weight: 400; color: var(--text2); margin-left: 2px; }
+.metric-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+/* HRV Section */
+.hrv-display { text-align: center; padding: 20px 0 8px; }
+.hrv-number { font-family: var(--mono); font-size: 64px; font-weight: 500; letter-spacing: -3px; line-height: 1; }
+.hrv-label { font-size: 12px; color: var(--text3); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.8px; }
+.hrv-slider { width: 100%; margin: 16px 0 8px; accent-color: var(--accent); }
+.hrv-range-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; }
+
+.status-pill {
+  display: inline-block; font-size: 12px; font-weight: 500;
+  padding: 6px 16px; border-radius: 20px; margin: 14px 0;
+}
+.status-go { background: var(--accent-light); color: var(--accent); }
+.status-ease { background: var(--accent2-light); color: var(--accent2); }
+.status-rest { background: var(--danger-light); color: var(--danger); }
+
+/* Workout cards */
+.workout {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 10px;
+  box-shadow: var(--shadow); transition: transform 0.15s;
+}
+.workout:active { transform: scale(0.985); }
+.workout-day { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); }
+.workout-name { font-size: 16px; font-weight: 500; margin: 5px 0 3px; letter-spacing: -0.2px; }
+.workout-desc { font-size: 13px; color: var(--text2); line-height: 1.4; }
+.workout-tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.tag {
+  font-size: 10px; font-weight: 500; padding: 3px 10px;
+  border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.t-easy { background: var(--accent-light); color: var(--accent); }
+.t-tempo { background: var(--accent2-light); color: var(--accent2); }
+.t-hard { background: var(--danger-light); color: var(--danger); }
+.t-long { background: var(--blue-light); color: var(--blue); }
+.t-trail { background: var(--purple-light); color: var(--purple); }
+.t-rest { background: var(--bg2); color: var(--text3); }
+.t-strength { background: var(--accent2-light); color: var(--accent2); }
+
+/* Week nav */
+.week-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.week-nav h3 { font-size: 17px; font-weight: 500; }
+.week-arrows { display: flex; gap: 6px; }
+.week-btn {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--card);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 14px; color: var(--text2);
+  transition: all 0.15s;
+}
+.week-btn:active { transform: scale(0.9); background: var(--bg2); }
+.phase-badge { font-size: 10px; font-weight: 500; padding: 4px 12px; border-radius: 20px; background: var(--purple-light); color: var(--purple); text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* Buttons */
+.btn-primary {
+  width: 100%; padding: 14px; border-radius: var(--radius-sm);
+  border: none; background: var(--accent); color: #fff;
+  font-family: var(--font); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s; letter-spacing: -0.1px;
+}
+.btn-primary:active { transform: scale(0.97); opacity: 0.9; }
+
+.btn-secondary {
+  width: 100%; padding: 13px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--card);
+  font-family: var(--font); font-size: 14px; font-weight: 500;
+  cursor: pointer; color: var(--text); transition: all 0.15s;
+  box-shadow: var(--shadow);
+}
+.btn-secondary:active { transform: scale(0.97); background: var(--bg2); }
+
+/* Connect buttons */
+.source-btn {
+  width: 100%; padding: 14px 16px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--card);
+  display: flex; align-items: center; gap: 12px; margin-bottom: 8px;
+  cursor: pointer; transition: all 0.15s; box-shadow: var(--shadow);
+}
+.source-btn:active { transform: scale(0.98); }
+.source-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 600; color: #fff; flex-shrink: 0;
+}
+.source-info { flex: 1; text-align: left; }
+.source-name { font-size: 14px; font-weight: 500; }
+.source-desc { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.source-status { font-size: 11px; font-weight: 500; }
+
+/* Upload area */
+.upload-zone {
+  border: 2px dashed var(--border); border-radius: var(--radius);
+  padding: 30px 20px; text-align: center; margin: 12px 0;
+  cursor: pointer; transition: all 0.2s;
+}
+.upload-zone:hover, .upload-zone.dragover { border-color: var(--accent); background: var(--accent-light); }
+.upload-icon { font-size: 28px; margin-bottom: 8px; }
+.upload-text { font-size: 13px; color: var(--text2); }
+.upload-hint { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* Data table */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); padding: 8px 6px; border-bottom: 1px solid var(--border); font-weight: 500; }
+.data-table td { padding: 10px 6px; border-bottom: 1px solid var(--border); }
+.data-table tr:last-child td { border-bottom: none; }
+
+/* Zone bar */
+.zone-bar { height: 8px; border-radius: 4px; display: flex; overflow: hidden; margin: 10px 0; gap: 2px; }
+.zone-seg { height: 100%; border-radius: 3px; }
+.zone-legend { display: flex; justify-content: space-between; font-size: 10px; color: var(--text3); }
+
+/* Chart container */
+.chart-wrap { position: relative; height: 200px; margin: 12px 0; }
+.chart-wrap canvas { width: 100% !important; height: 100% !important; }
+
+/* AI response area */
+.ai-response {
+  background: var(--bg2); border-radius: var(--radius);
+  padding: 16px; margin-top: 12px; font-size: 13px;
+  line-height: 1.65; color: var(--text); white-space: pre-wrap;
+}
+.ai-loading {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--text3); padding: 16px 0;
+}
+.ai-loading .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s infinite; }
+.ai-loading .dot:nth-child(2) { animation-delay: 0.2s; }
+.ai-loading .dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse { 0%,80%,100% { opacity: 0.2; } 40% { opacity: 1; } }
+
+/* Screens */
+.screen { display: none; }
+.screen.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Strava auth info */
+.info-box {
+  background: var(--bg2); border-radius: var(--radius-sm);
+  padding: 14px; font-size: 12px; line-height: 1.6; color: var(--text2);
+  margin: 12px 0;
+}
+.info-box strong { color: var(--text); font-weight: 500; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+  background: var(--text); color: var(--bg); padding: 10px 20px;
+  border-radius: 30px; font-size: 13px; font-weight: 500; z-index: 200;
+  opacity: 0; transition: opacity 0.3s; pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* Textarea */
+.strava-input {
+  width: 100%; min-height: 70px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg2);
+  padding: 12px; font-family: var(--mono); font-size: 12px;
+  color: var(--text); resize: vertical;
+}
+.strava-input:focus { outline: none; border-color: var(--accent); }
+
+/* Hidden file input */
+.file-input { display: none; }
+
+/* Responsive tweaks */
+@media (max-width: 380px) {
+  .metrics { gap: 8px; }
+  .metric-val { font-size: 22px; }
+  .hrv-number { font-size: 52px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>Trail advisor</h1>
+    <span class="header-badge">50km ultra</span>
+  </div>
+</div>
+
+<div class="container">
+  <!-- TODAY -->
+  <div class="screen active" id="screen-today">
+    <p class="section-head">Morning check-in</p>
+    <div class="card">
+      <div class="hrv-display">
+        <div class="hrv-label">HRV reading from Bevel</div>
+        <div class="hrv-number" id="hrv-val">62</div>
+        <input type="range" class="hrv-slider" id="hrv-slider" min="20" max="100" value="62" step="1">
+        <div class="hrv-range-labels"><span>Stressed</span><span>Baseline</span><span>Recovered</span></div>
+        <div id="hrv-status"></div>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-label">Resting HR</div>
+        <div class="metric-val" id="rhr-val">52<span class="metric-unit">bpm</span></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Sleep</div>
+        <div class="metric-val">7.2<span class="metric-unit">hrs</span></div>
+      </div>
+    </div>
+
+    <p class="section-head">Today's session</p>
+    <div id="today-workout"></div>
+
+    <div style="margin-top: 16px;">
+      <button class="btn-primary" id="btn-ai-today" onclick="getAIAdvice('today')">
+        Get AI coaching advice
+      </button>
+      <div id="ai-today-response"></div>
+    </div>
+  </div>
+
+  <!-- WEEK PLAN -->
+  <div class="screen" id="screen-plan">
+    <div class="week-nav">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <h3 id="week-title">Week 1</h3>
+        <span class="phase-badge" id="phase-badge">Base</span>
+      </div>
+      <div class="week-arrows">
+        <button class="week-btn" onclick="changeWeek(-1)">‹</button>
+        <button class="week-btn" onclick="changeWeek(1)">›</button>
+      </div>
+    </div>
+    <div id="week-workouts"></div>
+    <div style="margin-top:12px;">
+      <button class="btn-secondary" onclick="getAIAdvice('week')">
+        Ask AI to review this week
+      </button>
+      <div id="ai-week-response"></div>
+    </div>
+  </div>
+
+  <!-- FITNESS -->
+  <div class="screen" id="screen-fitness">
+    <p class="section-head">Fitness snapshot</p>
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-label">Est. VO2max</div>
+        <div class="metric-val" id="vo2-val">48</div>
+        <div class="metric-sub">ml/kg/min</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Weekly volume</div>
+        <div class="metric-val" id="vol-val">45<span class="metric-unit">km</span></div>
+      </div>
+    </div>
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-label">Trail readiness</div>
+        <div class="metric-val" id="ready-val">72<span class="metric-unit">%</span></div>
+        <div class="metric-sub">for 50km ultra</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">7-day HRV avg</div>
+        <div class="metric-val" id="hrv-avg-val">62<span class="metric-unit">ms</span></div>
+        <div class="metric-sub">RMSSD</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:13px;font-weight:500;margin-bottom:6px;">Training load distribution</div>
+      <div class="zone-bar">
+        <div class="zone-seg" style="width:40%;background:var(--accent);"></div>
+        <div class="zone-seg" style="width:25%;background:var(--accent2);"></div>
+        <div class="zone-seg" style="width:20%;background:var(--danger);"></div>
+        <div class="zone-seg" style="width:15%;background:var(--purple);"></div>
+      </div>
+      <div class="zone-legend">
+        <span>Z1-2 40%</span><span>Z3 25%</span><span>Z4 20%</span><span>Z5 15%</span>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:8px;">
+        Target: 80% easy / 20% hard (polarized model)
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:13px;font-weight:500;margin-bottom:6px;">Weekly volume trend</div>
+      <div class="chart-wrap"><canvas id="volChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:13px;font-weight:500;margin-bottom:10px;">Recent activities</div>
+      <table class="data-table" id="activity-table">
+        <thead><tr><th>Date</th><th>Activity</th><th>Dist</th><th>Pace</th></tr></thead>
+        <tbody id="activity-body"></tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:12px;">
+      <button class="btn-primary" onclick="getAIAdvice('fitness')">Full fitness analysis</button>
+      <div id="ai-fitness-response"></div>
+    </div>
+  </div>
+
+  <!-- DATA/CONNECT -->
+  <div class="screen" id="screen-data">
+    <p class="section-head">Connect your devices</p>
+
+    <button class="source-btn" id="btn-strava" onclick="toggleSource('strava')">
+      <div class="source-icon" style="background:#FC4C02;">S</div>
+      <div class="source-info">
+        <div class="source-name">Strava</div>
+        <div class="source-desc">Running, GPS, heart rate data</div>
+      </div>
+      <span class="source-status" id="status-strava" style="color:var(--text3);">Connect</span>
+    </button>
+
+    <button class="source-btn" id="btn-bevel" onclick="toggleSource('bevel')">
+      <div class="source-icon" style="background:#1a1a2e;">B</div>
+      <div class="source-info">
+        <div class="source-name">Bevel</div>
+        <div class="source-desc">HRV, recovery, readiness scores</div>
+      </div>
+      <span class="source-status" id="status-bevel" style="color:var(--text3);">Connect</span>
+    </button>
+
+    <button class="source-btn" id="btn-apple" onclick="toggleSource('apple')">
+      <div class="source-icon" style="background:#333;">W</div>
+      <div class="source-info">
+        <div class="source-name">Apple Watch</div>
+        <div class="source-desc">Health, sleep, resting HR</div>
+      </div>
+      <span class="source-status" id="status-apple" style="color:var(--text3);">Connect</span>
+    </button>
+
+    <p class="section-head">Strava API setup</p>
+    <div class="card">
+      <div class="info-box">
+        <strong>To connect Strava automatically:</strong><br>
+        1. Go to <a href="https://www.strava.com/settings/api" target="_blank" style="color:var(--accent);">strava.com/settings/api</a><br>
+        2. Create an application (any name works)<br>
+        3. Copy your Client ID and Client Secret below<br>
+        4. Set callback URL to: <code style="font-family:var(--mono);font-size:11px;background:var(--bg3);padding:2px 6px;border-radius:4px;">http://localhost</code>
+      </div>
+      <div style="margin-top:12px;">
+        <label style="font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;">Client ID</label>
+        <input type="text" class="strava-input" id="strava-client-id" placeholder="e.g. 12345" style="min-height:40px;">
+      </div>
+      <div style="margin-top:10px;">
+        <label style="font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;">Client Secret</label>
+        <input type="password" class="strava-input" id="strava-client-secret" placeholder="e.g. abc123..." style="min-height:40px;">
+      </div>
+      <button class="btn-primary" style="margin-top:12px;" onclick="connectStrava()">Authorize with Strava</button>
+    </div>
+
+    <p class="section-head">Upload data files</p>
+    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+      <div class="upload-icon">↑</div>
+      <div class="upload-text">Tap to upload CSV / JSON files</div>
+      <div class="upload-hint">Export from Bevel, Apple Health, or Strava</div>
+    </div>
+    <input type="file" class="file-input" id="file-input" accept=".csv,.json,.xml" multiple onchange="handleFiles(this.files)">
+
+    <div id="uploaded-files"></div>
+
+    <p class="section-head">Manual HRV entry</p>
+    <div class="card">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px;">
+        Quick-log your morning readings if not syncing automatically.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text3);display:block;margin-bottom:4px;">HRV (ms)</label>
+          <input type="number" class="strava-input" id="manual-hrv" placeholder="62" style="min-height:40px;">
+        </div>
+        <div>
+          <label style="font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text3);display:block;margin-bottom:4px;">Resting HR</label>
+          <input type="number" class="strava-input" id="manual-rhr" placeholder="52" style="min-height:40px;">
+        </div>
+      </div>
+      <button class="btn-secondary" style="margin-top:10px;" onclick="saveManualData()">Save today's readings</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom nav -->
+<nav class="nav">
+  <div class="nav-inner">
+    <button class="nav-item active" onclick="switchScreen('today',this)" data-screen="today">
+      <span class="nav-icon">◎</span>
+      <span class="nav-label">Today</span>
+    </button>
+    <button class="nav-item" onclick="switchScreen('plan',this)" data-screen="plan">
+      <span class="nav-icon">☰</span>
+      <span class="nav-label">Plan</span>
+    </button>
+    <button class="nav-item" onclick="switchScreen('fitness',this)" data-screen="fitness">
+      <span class="nav-icon">△</span>
+      <span class="nav-label">Fitness</span>
+    </button>
+    <button class="nav-item" onclick="switchScreen('data',this)" data-screen="data">
+      <span class="nav-icon">⊕</span>
+      <span class="nav-label">Data</span>
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ STATE ============
+let state = {
+  hrv: 62,
+  rhr: 52,
+  weekOffset: 0,
+  connected: { strava: false, bevel: false, apple: false },
+  activities: [
+    { date: 'Mar 15', name: 'Trail run', dist: '14.2 km', pace: '6:12/km' },
+    { date: 'Mar 13', name: 'Hill repeats', dist: '8.4 km', pace: '5:38/km' },
+    { date: 'Mar 12', name: 'Easy run', dist: '6.1 km', pace: '6:45/km' },
+    { date: 'Mar 10', name: 'Long trail run', dist: '22.3 km', pace: '6:30/km' },
+    { date: 'Mar 8', name: 'Tempo run', dist: '10.0 km', pace: '5:20/km' },
+  ],
+  hrvHistory: [55, 58, 62, 54, 68, 60, 62],
+  volumeHistory: [28, 32, 30, 38, 42, 35, 45, 48],
+};
+
+// Try load saved state
+try {
+  const saved = localStorage.getItem('trail_advisor_state');
+  if (saved) { const s = JSON.parse(saved); Object.assign(state, s); }
+} catch(e) {}
+
+function saveState() {
+  try { localStorage.setItem('trail_advisor_state', JSON.stringify(state)); } catch(e) {}
+}
+
+// ============ TRAINING PLANS ============
+const plans = [
+  { phase: 'Base building', weeks: '1-4', workouts: [
+    { day: 'Monday', name: 'Easy trail run', desc: '8km @ Z2 on rolling terrain. Focus on even effort, not pace.', tags: ['easy','trail'], zone: 2, km: 8, elev: 150 },
+    { day: 'Tuesday', name: 'Hill repeats', desc: '6×3min uphill at Z4 effort, easy jog back down. 2km warm-up/cool-down.', tags: ['hard'], zone: 4, km: 8, elev: 300 },
+    { day: 'Wednesday', name: 'Recovery + mobility', desc: '5km very easy run followed by 20min mobility/foam roll session.', tags: ['easy'], zone: 1, km: 5, elev: 0 },
+    { day: 'Thursday', name: 'Trail tempo', desc: '10km with middle 4km at Z3 threshold effort on trails.', tags: ['tempo','trail'], zone: 3, km: 10, elev: 200 },
+    { day: 'Friday', name: 'Rest day', desc: 'Complete rest or gentle 30min walk. Focus on nutrition and sleep.', tags: ['rest'], zone: 0, km: 0, elev: 0 },
+    { day: 'Saturday', name: 'Long trail run', desc: '18km on trails with 600m elevation gain. Practice race nutrition.', tags: ['long','trail'], zone: 2, km: 18, elev: 600 },
+    { day: 'Sunday', name: 'Cross-training', desc: '45min easy cycling or swimming. Keep heart rate in Z1-2.', tags: ['easy'], zone: 1, km: 0, elev: 0 },
+  ]},
+  { phase: 'Build phase', weeks: '5-8', workouts: [
+    { day: 'Monday', name: 'Easy run + strides', desc: '8km easy with 6×100m strides at 5K effort. Build neuromuscular speed.', tags: ['easy'], zone: 2, km: 8, elev: 50 },
+    { day: 'Tuesday', name: 'VO2max intervals', desc: '5×4min at Z5, 3min recovery jog between. Very hard but controlled.', tags: ['hard'], zone: 5, km: 10, elev: 100 },
+    { day: 'Wednesday', name: 'Power hike + poles', desc: '90min uphill power hiking with trekking poles. 800m elevation gain.', tags: ['easy','trail'], zone: 2, km: 8, elev: 800 },
+    { day: 'Thursday', name: 'Threshold run', desc: '12km total with 6km sustained at Z3-4 effort. Build lactate clearance.', tags: ['tempo'], zone: 3, km: 12, elev: 150 },
+    { day: 'Friday', name: 'Rest + core', desc: 'Yoga flow + 20min core circuit. Focus on trunk stability for downhills.', tags: ['rest','strength'], zone: 0, km: 0, elev: 0 },
+    { day: 'Saturday', name: 'Long trail run', desc: '24km on technical trails with 900m vert. Practice aid station routine.', tags: ['long','trail'], zone: 2, km: 24, elev: 900 },
+    { day: 'Sunday', name: 'Recovery jog', desc: '5km very easy. Shake out the legs. No watch-checking.', tags: ['easy'], zone: 1, km: 5, elev: 0 },
+  ]},
+  { phase: 'Peak', weeks: '9-12', workouts: [
+    { day: 'Monday', name: 'Trail run with pickups', desc: '10km on rolling trails with 4×2min pickups at race effort.', tags: ['easy','trail'], zone: 2, km: 10, elev: 200 },
+    { day: 'Tuesday', name: 'Race simulation intervals', desc: '8×5min at goal race effort, 2min recovery. Practice pacing strategy.', tags: ['hard'], zone: 4, km: 12, elev: 250 },
+    { day: 'Wednesday', name: 'Recovery + strength', desc: '4km easy + gym session: squats, lunges, step-ups, single-leg work.', tags: ['easy','strength'], zone: 1, km: 4, elev: 0 },
+    { day: 'Thursday', name: 'Tempo with sustained climb', desc: '14km with a single 5km sustained climb at Z3. Build mental toughness.', tags: ['tempo','trail'], zone: 3, km: 14, elev: 500 },
+    { day: 'Friday', name: 'Complete rest', desc: 'Full rest day before weekend block. Hydrate, eat well, sleep early.', tags: ['rest'], zone: 0, km: 0, elev: 0 },
+    { day: 'Saturday', name: 'Back-to-back long', desc: '28km with 1100m vert. This is the key session of the week.', tags: ['long','trail'], zone: 2, km: 28, elev: 1100 },
+    { day: 'Sunday', name: 'Tired legs trail run', desc: '10km moderate on trails with fatigued legs. Simulates race conditions.', tags: ['tempo','trail'], zone: 2, km: 10, elev: 300 },
+  ]},
+  { phase: 'Taper', weeks: '13-14', workouts: [
+    { day: 'Monday', name: 'Easy trail run', desc: '6km very easy on gentle trails. Keep moving, stay fresh.', tags: ['easy','trail'], zone: 2, km: 6, elev: 80 },
+    { day: 'Tuesday', name: 'Short sharpener', desc: '4×3min at race effort with full recovery. Stay sharp, don\'t dig deep.', tags: ['tempo'], zone: 3, km: 7, elev: 50 },
+    { day: 'Wednesday', name: 'Recovery walk', desc: '30min easy walk + foam rolling + visualization.', tags: ['rest'], zone: 1, km: 0, elev: 0 },
+    { day: 'Thursday', name: 'Easy shakeout', desc: '4km very easy with 4×strides. Test race kit and nutrition.', tags: ['easy'], zone: 1, km: 4, elev: 0 },
+    { day: 'Friday', name: 'Pre-race rest', desc: 'Complete rest. Gear check, meal prep, early to bed.', tags: ['rest'], zone: 0, km: 0, elev: 0 },
+    { day: 'Saturday', name: 'Race day', desc: '50km Ultra Trail. Trust the training. Start conservative. Enjoy the journey.', tags: ['hard','trail'], zone: 3, km: 50, elev: 2500 },
+    { day: 'Sunday', name: 'Recovery', desc: 'Celebrate. Walk if you feel like it. You earned this.', tags: ['rest'], zone: 0, km: 0, elev: 0 },
+  ]},
+];
+
+// ============ HRV LOGIC ============
+function getHRVStatus(v) {
+  if (v >= 60) return { text: 'Recovery optimal — train as planned', cls: 'status-go', action: 'go' };
+  if (v >= 45) return { text: 'Moderate recovery — reduce intensity today', cls: 'status-ease', action: 'ease' };
+  return { text: 'Low recovery — switch to active rest', cls: 'status-rest', action: 'rest' };
+}
+
+function adjustWorkout(workout, action) {
+  if (action === 'go') return workout;
+  if (action === 'rest') return {
+    ...workout, name: 'Active recovery (adjusted)',
+    desc: 'HRV indicates low recovery. 30min easy walk + stretching + foam roll. Protect your adaptation.',
+    tags: ['rest'], zone: 0, km: 0
+  };
+  return {
+    ...workout, name: workout.name + ' (reduced)',
+    desc: 'HRV shows moderate recovery. ' + workout.desc + ' Reduce volume by 30% and drop intensity by 1 zone.',
+    tags: workout.tags, zone: Math.max(1, workout.zone - 1), km: Math.round(workout.km * 0.7)
+  };
+}
+
+// ============ RENDER FUNCTIONS ============
+function renderHRVStatus() {
+  const status = getHRVStatus(state.hrv);
+  document.getElementById('hrv-val').textContent = state.hrv;
+  document.getElementById('hrv-slider').value = state.hrv;
+  document.getElementById('hrv-status').innerHTML = `<div class="status-pill ${status.cls}">${status.text}</div>`;
+}
+
+function renderTodayWorkout() {
+  const plan = plans[state.weekOffset % plans.length];
+  const dayIdx = new Date().getDay();
+  const wi = dayIdx === 0 ? 6 : dayIdx - 1;
+  const workout = plan.workouts[wi];
+  const status = getHRVStatus(state.hrv);
+  const adjusted = adjustWorkout(workout, status.action);
+
+  document.getElementById('today-workout').innerHTML = `
+    <div class="workout">
+      <div class="workout-day">${adjusted.day} — Week ${state.weekOffset + 1}</div>
+      <div class="workout-name">${adjusted.name}</div>
+      <div class="workout-desc">${adjusted.desc}</div>
+      <div class="workout-tags">${adjusted.tags.map(t => `<span class="tag t-${t}">${t}</span>`).join('')}</div>
+    </div>
+  `;
+}
+
+function renderWeekPlan() {
+  const plan = plans[state.weekOffset % plans.length];
+  document.getElementById('week-title').textContent = `Week ${state.weekOffset + 1}`;
+  document.getElementById('phase-badge').textContent = plan.phase;
+
+  const totalKm = plan.workouts.reduce((s, w) => s + w.km, 0);
+  const totalElev = plan.workouts.reduce((s, w) => s + w.elev, 0);
+
+  document.getElementById('week-workouts').innerHTML =
+    `<div class="metrics" style="margin-bottom:14px;">
+      <div class="metric-card"><div class="metric-label">Week total</div><div class="metric-val">${totalKm}<span class="metric-unit">km</span></div></div>
+      <div class="metric-card"><div class="metric-label">Elevation</div><div class="metric-val">${totalElev}<span class="metric-unit">m</span></div></div>
+    </div>` +
+    plan.workouts.map(w => `
+      <div class="workout">
+        <div class="workout-day">${w.day}</div>
+        <div class="workout-name">${w.name}</div>
+        <div class="workout-desc">${w.desc}</div>
+        <div class="workout-tags">${w.tags.map(t => `<span class="tag t-${t}">${t}</span>`).join('')}</div>
+      </div>
+    `).join('');
+}
+
+function renderActivities() {
+  document.getElementById('activity-body').innerHTML = state.activities.map(a => `
+    <tr><td>${a.date}</td><td>${a.name}</td><td style="font-family:var(--mono);font-size:12px;">${a.dist}</td><td style="font-family:var(--mono);font-size:12px;">${a.pace}</td></tr>
+  `).join('');
+}
+
+function renderVolumeChart() {
+  const canvas = document.getElementById('volChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const parent = canvas.parentElement;
+  const w = parent.clientWidth;
+  const h = 190;
+  canvas.width = w * 2; canvas.height = h * 2;
+  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+  ctx.scale(2, 2);
+
+  const data = state.volumeHistory;
+  const labels = data.map((_, i) => i === data.length - 1 ? 'Now' : `W-${data.length - 1 - i}`);
+  const max = Math.max(...data) * 1.2;
+  const pad = { t: 10, b: 28, l: 32, r: 8 };
+  const cw = w - pad.l - pad.r;
+  const ch = h - pad.t - pad.b;
+
+  const isDark = window.matchMedia('(prefers-color-scheme:dark)').matches;
+
+  // Grid
+  ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
+  ctx.lineWidth = 0.5;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + (ch / 4) * i;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillStyle = isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.3)';
+    ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(Math.round(max - (max / 4) * i), pad.l - 6, y + 4);
+  }
+
+  // Bars
+  const barW = cw / data.length * 0.55;
+  const gap = cw / data.length;
+  const accentColor = isDark ? '#6abf60' : '#2d5a27';
+  const neutralColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)';
+
+  data.forEach((v, i) => {
+    const x = pad.l + gap * i + (gap - barW) / 2;
+    const bh = (v / max) * ch;
+    const y = pad.t + ch - bh;
+    ctx.fillStyle = i === data.length - 1 ? accentColor : neutralColor;
+    ctx.beginPath(); ctx.roundRect(x, y, barW, bh, 3); ctx.fill();
+
+    ctx.fillStyle = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)';
+    ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(labels[i], pad.l + gap * i + gap / 2, h - 6);
+
+    if (i === data.length - 1) {
+      ctx.fillStyle = accentColor;
+      ctx.font = '500 11px sans-serif';
+      ctx.fillText(v + ' km', x + barW / 2, y - 6);
+    }
+  });
+}
+
+// ============ NAVIGATION ============
+function switchScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  if (name === 'fitness') {
+    setTimeout(renderVolumeChart, 50);
+    renderActivities();
+  }
+  if (name === 'plan') renderWeekPlan();
+}
+
+function changeWeek(d) {
+  state.weekOffset = Math.max(0, Math.min(plans.length - 1, state.weekOffset + d));
+  renderWeekPlan();
+  renderTodayWorkout();
+  saveState();
+}
+
+// ============ HRV SLIDER ============
+document.getElementById('hrv-slider').addEventListener('input', function(e) {
+  state.hrv = parseInt(e.target.value);
+  renderHRVStatus();
+  renderTodayWorkout();
+  saveState();
+});
+
+// ============ AI COACHING ============
+async function getAIAdvice(context) {
+  const containerId = `ai-${context}-response`;
+  const container = document.getElementById(containerId);
+  const plan = plans[state.weekOffset % plans.length];
+  const status = getHRVStatus(state.hrv);
+  const dayIdx = new Date().getDay();
+  const wi = dayIdx === 0 ? 6 : dayIdx - 1;
+  const todayWorkout = plan.workouts[wi];
+
+  let prompt = '';
+  if (context === 'today') {
+    prompt = `You are an expert ultra trail running coach. My athlete data:
+- Morning HRV: ${state.hrv}ms (RMSSD), 7-day avg: 62ms
+- Resting HR: ${state.rhr}bpm
+- Recovery status: ${status.text}
+- Current training phase: ${plan.phase}
+- Today's planned session: ${todayWorkout.name} — ${todayWorkout.desc}
+- Goal: 50km ultra trail race
+- Weekly volume: ~45km
+
+Based on this HRV reading, give specific advice for today's training:
+1. Should they proceed, modify, or skip today's session?
+2. Specific pace/effort zones to target
+3. Warning signs to watch during the session
+4. Nutrition/hydration guidance for today
+Keep it concise and actionable. Use bullet points sparingly.`;
+  } else if (context === 'week') {
+    const weekSummary = plan.workouts.map(w => `${w.day}: ${w.name} (${w.km}km, ${w.elev}m elev, Z${w.zone})`).join('\n');
+    prompt = `You are an expert ultra trail running coach. Review this training week for a 50km ultra trail preparation:
+
+Phase: ${plan.phase} (Week ${state.weekOffset + 1})
+${weekSummary}
+
+Weekly total: ${plan.workouts.reduce((s,w)=>s+w.km,0)}km, ${plan.workouts.reduce((s,w)=>s+w.elev,0)}m elevation
+
+Athlete profile: HRV baseline 62ms, VO2max ~48, current weekly volume ~45km.
+Analyze: training load progression, recovery balance, trail-specific preparation, any injury risks. Suggest 1-2 specific modifications if needed. Be concise.`;
+  } else if (context === 'fitness') {
+    prompt = `You are an expert ultra trail running coach. Analyze this athlete's fitness for 50km ultra trail preparation:
+
+- VO2max estimate: 48 ml/kg/min
+- Weekly volume: 45km (trending up from 28km over 8 weeks)
+- Trail readiness: 72%
+- HRV baseline: 62ms (RMSSD)
+- Resting HR: 52bpm
+- Training load zones: Z1-2 (40%), Z3 (25%), Z4 (20%), Z5 (15%)
+- Volume progression last 8 weeks: ${state.volumeHistory.join(', ')} km
+
+Provide:
+1. Overall fitness assessment for 50km ultra
+2. Key areas to improve (speed vs endurance vs climbing)
+3. Zone distribution feedback (currently 60/40 vs target 80/20)
+4. Injury risk assessment given volume ramp
+5. Specific 4-week focus recommendations
+Be direct and actionable.`;
+  }
+
+  container.innerHTML = `<div class="ai-loading"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Analyzing your data...</div>`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content.map(c => c.text || '').join('\n');
+    container.innerHTML = `<div class="ai-response">${formatAIResponse(text)}</div>`;
+  } catch (err) {
+    container.innerHTML = `<div class="ai-response" style="color:var(--danger);">Could not reach AI advisor. Check your connection and try again.</div>`;
+  }
+}
+
+function formatAIResponse(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
+// ============ DATA CONNECTIONS ============
+function toggleSource(src) {
+  state.connected[src] = !state.connected[src];
+  const el = document.getElementById('status-' + src);
+  el.textContent = state.connected[src] ? 'Connected' : 'Connect';
+  el.style.color = state.connected[src] ? 'var(--accent)' : 'var(--text3)';
+  showToast(state.connected[src] ? `${src} connected` : `${src} disconnected`);
+  saveState();
+}
+
+function connectStrava() {
+  const clientId = document.getElementById('strava-client-id').value;
+  const secret = document.getElementById('strava-client-secret').value;
+  if (!clientId || !secret) {
+    showToast('Enter both Client ID and Secret');
+    return;
+  }
+  // In production this would redirect to Strava OAuth
+  const authUrl = `https://www.strava.com/oauth/authorize?client_id=${clientId}&response_type=code&redirect_uri=http://localhost&scope=read,activity:read_all&approval_prompt=auto`;
+  showToast('Opening Strava authorization...');
+  window.open(authUrl, '_blank');
+}
+
+// ============ FILE UPLOAD ============
+function handleFiles(files) {
+  const container = document.getElementById('uploaded-files');
+  Array.from(files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        let data;
+        if (file.name.endsWith('.json')) {
+          data = JSON.parse(e.target.result);
+          processUploadedData(data, file.name);
+        } else if (file.name.endsWith('.csv')) {
+          data = parseCSV(e.target.result);
+          processUploadedData(data, file.name);
+        }
+        container.innerHTML += `
+          <div class="card" style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:18px;">✓</span>
+            <div>
+              <div style="font-size:13px;font-weight:500;">${file.name}</div>
+              <div style="font-size:11px;color:var(--text3);">${(file.size/1024).toFixed(1)} KB — imported</div>
+            </div>
+          </div>`;
+        showToast(`${file.name} imported`);
+      } catch(err) {
+        showToast('Error reading file: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  });
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+  return lines.slice(1).map(line => {
+    const vals = line.split(',');
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = vals[i]?.trim());
+    return obj;
+  });
+}
+
+function processUploadedData(data, filename) {
+  // Try to detect data type and merge into state
+  if (Array.isArray(data)) {
+    // Check if it looks like activity data
+    const first = data[0];
+    if (first && (first.distance || first.name || first.type)) {
+      // Strava-like activities
+      const newActivities = data.slice(0, 10).map(a => ({
+        date: a.start_date ? new Date(a.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'N/A',
+        name: a.name || a.type || 'Activity',
+        dist: a.distance ? (a.distance / 1000).toFixed(1) + ' km' : 'N/A',
+        pace: a.moving_time && a.distance ? formatPace(a.moving_time, a.distance) : 'N/A'
+      }));
+      state.activities = [...newActivities, ...state.activities].slice(0, 20);
+      renderActivities();
+    }
+    // Check if HRV data
+    if (first && (first.hrv || first.rmssd || first.hrvValue)) {
+      const hrvVals = data.map(d => parseFloat(d.hrv || d.rmssd || d.hrvValue)).filter(v => !isNaN(v));
+      if (hrvVals.length > 0) {
+        state.hrvHistory = hrvVals.slice(-7);
+        state.hrv = Math.round(hrvVals[hrvVals.length - 1]);
+        renderHRVStatus();
+        renderTodayWorkout();
+      }
+    }
+  }
+  saveState();
+}
+
+function formatPace(seconds, meters) {
+  const paceSecsPerKm = seconds / (meters / 1000);
+  const mins = Math.floor(paceSecsPerKm / 60);
+  const secs = Math.round(paceSecsPerKm % 60);
+  return `${mins}:${secs.toString().padStart(2, '0')}/km`;
+}
+
+// ============ MANUAL DATA ============
+function saveManualData() {
+  const hrv = document.getElementById('manual-hrv').value;
+  const rhr = document.getElementById('manual-rhr').value;
+  if (hrv) {
+    state.hrv = parseInt(hrv);
+    state.hrvHistory.push(parseInt(hrv));
+    if (state.hrvHistory.length > 7) state.hrvHistory.shift();
+  }
+  if (rhr) state.rhr = parseInt(rhr);
+  renderHRVStatus();
+  renderTodayWorkout();
+  document.getElementById('rhr-val').innerHTML = `${state.rhr}<span class="metric-unit">bpm</span>`;
+  saveState();
+  showToast('Readings saved');
+}
+
+// ============ DRAG & DROP ============
+const uploadZone = document.getElementById('upload-zone');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault(); uploadZone.classList.remove('dragover');
+  handleFiles(e.dataTransfer.files);
+});
+
+// ============ TOAST ============
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ============ INIT ============
+renderHRVStatus();
+renderTodayWorkout();
+renderWeekPlan();
+</script>
+</body>
+</html>
